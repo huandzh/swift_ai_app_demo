@@ -26,7 +26,7 @@ def process_content_with_ai(content):
     """
     
     if not ARK_API_KEY:
-        return get_fallback_design(content)
+        return {"error": "API密钥未配置，请检查config.toml文件"}
     
     try:
         # 构建API请求
@@ -35,16 +35,22 @@ def process_content_with_ai(content):
             "Authorization": f"Bearer {ARK_API_KEY}"
         }
         
-        prompt = f"""请根据以下内容生成PPT设计方案：
+        prompt = f"""请根据以下内容设计单页PPT：
 {content}
 
 请返回JSON格式的响应，包含：
-- title: PPT标题
-- layout: 整体布局建议
-- sections: 内容部分列表，每个部分包含title和content
+- title: PPT页面标题(注意是页面标题，内容介绍的整体方面或整体观点，不要用xx报告这种文件标题)
+- layout: 单页整体布局建议
+- sections: 内容部分列表，每个部分包含title（优化后的标题）和content（优化后的内容，请使表达更专业清晰）
 - image_suggestions: 配图建议列表
 - color_scheme: 配色方案建议
-- mermaid_diagram: Mermaid流程图代码
+- page_demo: HTML渲染设计示意图（请放在响应JSON的最前面）
+
+重要要求：
+1. 只设计一页PPT，不是多页
+2. page_demo示意图要放在JSON响应的最前面
+3. 对文字内容进行专业优化，使表达更清晰专业
+4. 布局要适合单页展示
 """
         
         payload = {
@@ -58,7 +64,7 @@ def process_content_with_ai(content):
             "temperature": 0.7
         }
         
-        response = requests.post(ARK_API_URL, headers=headers, json=payload, timeout=30)
+        response = requests.post(ARK_API_URL, headers=headers, json=payload, timeout=1800)
         response.raise_for_status()
         
         result = response.json()
@@ -66,77 +72,28 @@ def process_content_with_ai(content):
         # 提取AI返回的内容
         if "choices" in result and len(result["choices"]) > 0:
             ai_response = result["choices"][0]["message"]["content"]
+
+            print(ai_response)
             
             # 尝试解析JSON响应
             try:
                 design = json.loads(ai_response)
-                if "mermaid_diagram" not in design:
-                    design["mermaid_diagram"] = generate_mermaid_diagram(content)
+                if "page_demo" not in design:
+                    design["page_demo"] = "<p>暂无建议布局</p>"
                 return design
             except json.JSONDecodeError:
-                # 如果AI返回的不是JSON，使用备用方案
-                return get_fallback_design(content)
+                # 如果AI返回的不是JSON，直接返回AI的原始响应内容
+                return {"ai_response": ai_response}
         
-        return get_fallback_design(content)
+        return {"error": "AI API调用失败，无有效响应"}
         
     except requests.exceptions.RequestException as e:
         print(f"API调用失败: {e}")
-        return get_fallback_design(content)
+        return {"error": f"API调用失败: {str(e)}"}
     except Exception as e:
         print(f"处理AI响应时出错: {e}")
-        return get_fallback_design(content)
+        return {"error": f"处理AI响应时出错: {str(e)}"}
 
-def get_fallback_design(content):
-    """备用设计方案，当API调用失败时使用"""
-    lines = content.split('\n')
-    title = lines[0].strip() if lines else "演示文稿"
-    
-    design = {
-        "title": title,
-        "layout": "标题+内容布局",
-        "sections": [],
-        "image_suggestions": [
-            "相关主题的高质量图片",
-            "数据可视化图表",
-            "概念示意图"
-        ],
-        "color_scheme": "蓝色主题",
-        "mermaid_diagram": generate_mermaid_diagram(content)
-    }
-    
-    for i, line in enumerate(lines[1:], 1):
-        if line.strip() and len(line.strip()) > 10:
-            design["sections"].append({
-                "title": f"部分 {i}",
-                "content": line.strip(),
-                "layout": "文字+图片" if i % 2 == 0 else "文字+图表"
-            })
-    
-    return design
-
-def generate_mermaid_diagram(content):
-    """
-    根据内容生成Mermaid流程图
-    """
-    lines = content.split('\n')
-    
-    mermaid_code = """graph TD
-    A[开始] --> B[封面页]
-    B --> C[目录页]
-    """
-    
-    for i, line in enumerate(lines[:5], 1):  # 最多显示5个主要内容页
-        if line.strip():
-            clean_line = re.sub(r'[^\w\s]', '', line.strip())
-            if len(clean_line) > 20:
-                clean_line = clean_line[:20] + "..."
-            mermaid_code += f"    C --> D{i}[{clean_line}]\n"
-    
-    mermaid_code += "    D1 --> E[结束页]\n"
-    mermaid_code += "    style A fill:#f9f,stroke:#333,stroke-width:2px\n"
-    mermaid_code += "    style E fill:#ccf,stroke:#333,stroke-width:2px"
-    
-    return mermaid_code
 
 @app.route('/')
 def index():

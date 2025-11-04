@@ -5,15 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI PPT设计助手</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
-    <style>
-        .mermaid {
-            background: white;
-            border-radius: 0.5rem;
-            padding: 1rem;
-            margin: 1rem 0;
-        }
-    </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
     <div class="container mx-auto px-4 py-8">
@@ -52,10 +43,10 @@
                     <!-- 设计详情 -->
                     <div id="designDetails"></div>
                     
-                    <!-- Mermaid 图表 -->
+                    <!-- HTML 设计图 -->
                     <div class="mt-6">
                         <h3 class="text-lg font-semibold text-gray-800 mb-3">PPT结构示意图</h3>
-                        <div id="mermaidDiagram" class="mermaid"></div>
+                        <div id="htmlDesign"></div>
                     </div>
                 </div>
                 <div id="error" class="hidden text-red-600 bg-red-50 p-4 rounded-lg"></div>
@@ -64,12 +55,6 @@
     </div>
 
     <script>
-        // 初始化Mermaid
-        mermaid.initialize({ 
-            startOnLoad: false,
-            theme: 'default',
-            flowchart: { useMaxWidth: false }
-        });
 
         document.getElementById('generateBtn').addEventListener('click', async function() {
             const content = document.getElementById('contentInput').value.trim();
@@ -114,6 +99,23 @@
             document.getElementById('result').classList.remove('hidden');
             document.getElementById('error').classList.add('hidden');
 
+            // 检查是否是AI原始响应
+            if (data.ai_response) {
+                // 显示AI原始响应
+                const designDetails = document.getElementById('designDetails');
+                designDetails.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="text-xl font-semibold text-blue-600">AI原始响应</h3>
+                        <div class="bg-gray-100 p-4 rounded-lg whitespace-pre-wrap">${data.ai_response}</div>
+                    </div>
+                `;
+                
+                // 隐藏HTML设计图
+                const htmlContainer = document.getElementById('htmlDesign');
+                htmlContainer.innerHTML = '';
+                return;
+            }
+
             // 显示设计详情
             const designDetails = document.getElementById('designDetails');
             designDetails.innerHTML = `
@@ -142,12 +144,9 @@
                 </div>
             `;
 
-            // 渲染Mermaid图表
-            const mermaidContainer = document.getElementById('mermaidDiagram');
-            mermaidContainer.innerHTML = data.mermaid_diagram;
-            
-            // 重新渲染Mermaid
-            mermaid.init(undefined, mermaidContainer);
+            // 渲染HTML设计图
+            const htmlContainer = document.getElementById('htmlDesign');
+            htmlContainer.innerHTML = data.page_demo;
         }
 
         function showError(message) {
