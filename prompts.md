@@ -34,3 +34,30 @@
 
 ## 2. 功能调整
 
+```
+请用以下示例修订ai接入代码，并使用config.toml管理api_key
+
+curl https://ark.cn-beijing.volces.com/api/v3/chat/completions \
+
+-H "Content-Type: application/json" \
+
+-H "Authorization: Bearer $ARK_API_KEY" \
+
+-d '{
+
+"model": "doubao-seed-1-6-251015",
+
+"messages": [
+
+{
+
+"role": "user",
+
+"content": "你好"
+
+}
+
+]
+
+}'
+```

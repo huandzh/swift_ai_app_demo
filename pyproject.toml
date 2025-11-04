@@ -16,4 +16,6 @@ dev-dependencies = [
 
 dependencies = [
     "flask==2.3.3",
+    "requests==2.31.0",
+    "toml==0.10.2",
 ]

@@ -25,6 +25,7 @@
 
 - Python 3.10或更高版本
 - uv包管理器
+- 火山方舟API密钥（可选，用于真实的AI处理）
 
 ### 快速开始
 
@@ -33,12 +34,15 @@
 uv sync
 ```
 
-2. 启动应用：
+2. 配置API密钥（可选）：
+   编辑 `config.toml` 文件，将 `ark_api_key` 替换为您的火山方舟API密钥
+
+3. 启动应用：
 ```bash
 python app.py
 ```
 
-3. 打开浏览器访问：`http://localhost:5000`
+4. 打开浏览器访问：`http://localhost:5000`
 
 ### 使用uv管理依赖
 
@@ -78,12 +82,45 @@ ai-ppt-designer/
    - 配图建议
    - Mermaid结构示意图
 
-## 自定义配置
+## API配置
+
+### 火山方舟API配置
+
+应用已集成火山方舟（Volcengine Ark）AI服务，要使用真实的AI处理功能：
+
+1. 获取API密钥：
+   - 访问火山引擎控制台
+   - 创建API密钥
+   - 获取ARK_API_KEY
+
+2. 配置config.toml：
+```toml
+[api]
+ark_api_key = "您的API密钥"
+ark_api_url = "https://ark.cn-beijing.volces.com/api/v3/chat/completions"
+ark_model = "doubao-seed-1-6-251015"
+```
+
+3. API调用示例：
+```bash
+curl https://ark.cn-beijing.volces.com/api/v3/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $ARK_API_KEY" \
+  -d '{
+    "model": "doubao-seed-1-6-251015",
+    "messages": [
+        {
+            "role": "user",
+            "content": "你好"
+        }
+    ]
+  }'
+```
 
 ### 修改AI处理逻辑
 
 编辑 `app.py` 中的 `process_content_with_ai` 函数，可以：
-- 集成真实的AI API（如OpenAI、文心一言等）
+- 集成其他AI API服务
 - 自定义PPT设计规则
 - 调整Mermaid图表样式
 
