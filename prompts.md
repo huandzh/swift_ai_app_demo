@@ -77,4 +77,7 @@ curl https://ark.cn-beijing.volces.com/api/v3/chat/completions \
 
 比如当前的交互，AI生成时只是在转圈，而没有返回时间。（也可以进行流式反馈，设计相对复杂，可自行尝试让ai设计）
 ```
+界面在ai响应时，请提供读秒 index.html
+```
+
 

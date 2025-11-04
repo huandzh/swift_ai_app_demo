@@ -19,7 +19,7 @@ except (FileNotFoundError, KeyError):
 app = Flask(__name__)
 
 # 真实的AI处理函数 - 调用火山方舟API
-def process_content_with_ai(content):
+def process_content_with_ai(content, thinking_mode=True):
     """
     处理用户输入的内容，生成PPT设计方案
     返回包含标题、布局、配图建议和Mermaid图表的字典
@@ -63,7 +63,7 @@ def process_content_with_ai(content):
             ],
             "temperature": 0.7,
             "thinking": {
-                "type": "enabled"
+                "type": "enabled" if thinking_mode else "disabled"
             }
         }
 
@@ -107,12 +107,13 @@ def generate_ppt():
     try:
         data = request.get_json()
         content = data.get('content', '')
+        thinking_mode = data.get('thinking_mode', True)
         
         if not content.strip():
             return jsonify({'error': '请输入内容'}), 400
         
         # 处理内容并生成PPT设计
-        design = process_content_with_ai(content)
+        design = process_content_with_ai(content, thinking_mode)
         
         return jsonify(design)
         
