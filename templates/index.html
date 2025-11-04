@@ -92,9 +92,45 @@
             document.getElementById('loading').classList.remove('hidden');
             document.getElementById('result').classList.add('hidden');
             document.getElementById('error').classList.add('hidden');
+            
+            // 添加读秒功能
+            startTimer();
+        }
+
+        function startTimer() {
+            let seconds = 0;
+            const timerElement = document.createElement('p');
+            timerElement.className = 'text-gray-500 text-sm mt-1';
+            timerElement.id = 'timer';
+            
+            const loadingElement = document.getElementById('loading');
+            loadingElement.appendChild(timerElement);
+            
+            const timerInterval = setInterval(() => {
+                seconds++;
+                timerElement.textContent = `已等待 ${seconds} 秒...`;
+            }, 1000);
+            
+            // 存储计时器ID以便清除
+            window.timerInterval = timerInterval;
+        }
+
+        function clearTimer() {
+            if (window.timerInterval) {
+                clearInterval(window.timerInterval);
+                window.timerInterval = null;
+            }
+            
+            // 移除计时器元素
+            const timerElement = document.getElementById('timer');
+            if (timerElement) {
+                timerElement.remove();
+            }
         }
 
         function showResult(data) {
+            // 清除计时器
+            clearTimer();
             document.getElementById('loading').classList.add('hidden');
             document.getElementById('result').classList.remove('hidden');
             document.getElementById('error').classList.add('hidden');
@@ -150,6 +186,8 @@
         }
 
         function showError(message) {
+            // 清除计时器
+            clearTimer();
             document.getElementById('loading').classList.add('hidden');
             document.getElementById('result').classList.add('hidden');
             document.getElementById('error').classList.remove('hidden');

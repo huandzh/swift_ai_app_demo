@@ -61,9 +61,12 @@ def process_content_with_ai(content):
                     "content": prompt
                 }
             ],
-            "temperature": 0.7
+            "temperature": 0.7,
+            "thinking": {
+                "type": "enabled"
+            }
         }
-        
+
         response = requests.post(ARK_API_URL, headers=headers, json=payload, timeout=1800)
         response.raise_for_status()
         
