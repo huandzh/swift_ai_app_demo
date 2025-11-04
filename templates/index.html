@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI PPT设计助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        .mermaid {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- 头部 -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">AI PPT设计助手</h1>
+            <p class="text-gray-600">输入您的内容，AI将为您生成专业的PPT设计方案</p>
+        </div>
+
+        <!-- 主要内容区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- 输入区域 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">输入内容</h2>
+                <textarea 
+                    id="contentInput" 
+                    class="w-full h-64 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="请输入您希望制作成PPT的内容...\n例如：\n公司年度报告\n2023年业绩总结\n第一季度销售额增长20%\n新产品发布计划\n市场拓展策略"
+                ></textarea>
+                <button 
+                    id="generateBtn" 
+                    class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200"
+                >
+                    生成PPT设计
+                </button>
+            </div>
+
+            <!-- 输出区域 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">设计效果</h2>
+                <div id="loading" class="hidden text-center py-8">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                    <p class="text-gray-600 mt-2">AI正在为您设计...</p>
+                </div>
+                <div id="result" class="hidden">
+                    <!-- 设计详情 -->
+                    <div id="designDetails"></div>
+                    
+                    <!-- Mermaid 图表 -->
+                    <div class="mt-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">PPT结构示意图</h3>
+                        <div id="mermaidDiagram" class="mermaid"></div>
+                    </div>
+                </div>
+                <div id="error" class="hidden text-red-600 bg-red-50 p-4 rounded-lg"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化Mermaid
+        mermaid.initialize({ 
+            startOnLoad: false,
+            theme: 'default',
+            flowchart: { useMaxWidth: false }
+        });
+
+        document.getElementById('generateBtn').addEventListener('click', async function() {
+            const content = document.getElementById('contentInput').value.trim();
+            
+            if (!content) {
+                showError('请输入内容');
+                return;
+            }
+
+            // 显示加载状态
+            showLoading();
+            
+            try {
+                const response = await fetch('/generate-ppt', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ content: content })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(data);
+                } else {
+                    showError(data.error || '生成失败');
+                }
+            } catch (error) {
+                showError('网络错误，请重试');
+            }
+        });
+
+        function showLoading() {
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('error').classList.add('hidden');
+        }
+
+        function showResult(data) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('result').classList.remove('hidden');
+            document.getElementById('error').classList.add('hidden');
+
+            // 显示设计详情
+            const designDetails = document.getElementById('designDetails');
+            designDetails.innerHTML = `
+                <div class="mb-4">
+                    <h3 class="text-xl font-semibold text-blue-600">${data.title}</h3>
+                    <p class="text-gray-600">${data.layout} | ${data.color_scheme}</p>
+                </div>
+                
+                <div class="mb-4">
+                    <h4 class="font-semibold text-gray-800 mb-2">内容结构：</h4>
+                    <div class="space-y-2">
+                        ${data.sections.map(section => `
+                            <div class="bg-gray-50 p-3 rounded">
+                                <strong>${section.title}</strong>: ${section.content}
+                                <br><span class="text-sm text-gray-500">布局: ${section.layout}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-2">配图建议：</h4>
+                    <ul class="list-disc list-inside text-gray-600">
+                        ${data.image_suggestions.map(suggestion => `<li>${suggestion}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            // 渲染Mermaid图表
+            const mermaidContainer = document.getElementById('mermaidDiagram');
+            mermaidContainer.innerHTML = data.mermaid_diagram;
+            
+            // 重新渲染Mermaid
+            mermaid.init(undefined, mermaidContainer);
+        }
+
+        function showError(message) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('error').classList.remove('hidden');
+            document.getElementById('error').textContent = message;
+        }
+    </script>
+</body>
+</html>
