@@ -1,0 +1,10 @@
+# API配置
+[api]
+ark_api_key = "your key"
+ark_api_url = "https://ark.cn-beijing.volces.com/api/v3/chat/completions"
+ark_model = "doubao-seed-1-6-251015"
+
+# 应用配置
+[app]
+debug = true
+port = 5000

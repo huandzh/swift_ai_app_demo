@@ -93,7 +93,7 @@ ai-ppt-designer/
    - 创建API密钥
    - 获取ARK_API_KEY
 
-2. 配置config.toml：
+2. 配置config.toml(重命名config.demo.toml并修改)：
 ```toml
 [api]
 ark_api_key = "您的API密钥"
